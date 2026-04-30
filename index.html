@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2進数カード</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    opacity: 0.4;
+    font-weight: normal;
+  }
+
+  #cards-container {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .card-wrap {
+    perspective: 700px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 110px;
+    height: 150px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+  }
+
+  .card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-front {
+    background: #fff;
+    color: #111;
+  }
+
+  .card-front .card-number {
+    font-size: 40px;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    line-height: 1;
+  }
+
+  .card-back {
+    background: #000;
+    transform: rotateY(180deg);
+    border: 1px solid #333;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #444;
+    background: transparent;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: 'Courier New', monospace;
+    line-height: 1;
+  }
+
+  .ctrl-btn:hover { background: #222; border-color: #888; }
+  .ctrl-btn:active { background: #333; }
+  .ctrl-btn:disabled { opacity: 0.2; cursor: default; }
+
+  #bit-count {
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    min-width: 60px;
+    text-align: center;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>2進数カード</h1>
+
+<div id="cards-container"></div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="btn-minus" onclick="changeBits(-1)">−</button>
+  <span id="bit-count">4 ビット</span>
+  <button class="ctrl-btn" id="btn-plus" onclick="changeBits(1)">+</button>
+</div>
+
+<script>
+  let bits = 4;
+  let state = [];
+
+  function render() {
+    const container = document.getElementById('cards-container');
+    container.innerHTML = '';
+
+    for (let i = 0; i < bits; i++) {
+      const val = Math.pow(2, bits - 1 - i);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'card-wrap';
+
+      wrap.innerHTML = `
+        <div class="card-inner${state[i] ? '' : ' flipped'}" id="inner-${i}">
+          <div class="card-face card-front">
+            <span class="card-number">${val}</span>
+          </div>
+          <div class="card-face card-back"></div>
+        </div>`;
+
+      const idx = i;
+      wrap.onclick = () => {
+        state[idx] = !state[idx];
+        document.getElementById('inner-' + idx).classList.toggle('flipped', !state[idx]);
+      };
+
+      container.appendChild(wrap);
+    }
+
+    document.getElementById('bit-count').textContent = bits + ' ビット';
+    document.getElementById('btn-minus').disabled = bits <= 1;
+    document.getElementById('btn-plus').disabled = bits >= 6;
+  }
+
+  function changeBits(delta) {
+    const next = bits + delta;
+    if (next < 1 || next > 6) return;
+
+    if (delta > 0) {
+      state.unshift(false);
+    } else {
+      state.shift();
+    }
+    bits = next;
+    render();
+  }
+
+  state = new Array(bits).fill(false);
+  render();
+</script>
+</body>
+</html>
